@@ -10,11 +10,13 @@ from sqlalchemy import (
     Integer,
     String,
     MetaData,
+    insert,
 )
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.exc import OperationalError
 
 from app.config import settings
+from app.models import User, Post, Comment
 
 #compose.yaml -> "POSTGRES_USER:PASTGRES_PASSWORD@localhost:5432/POSTGRES_DB"
 DATABASE_URL = (
@@ -22,29 +24,16 @@ DATABASE_URL = (
     "social:devpassword@localhost:5434/socialdb"
 )
 
-metadata_obj = MetaData()
+engine = create_engine(DATABASE_URL,
+                       pool_pre_ping=True,
+                       connect_args={"connect_timeout": 5}
+)
 
-engine = create_engine(DATABASE_URL, pool_pre_ping=True, connect_args={"connect_timeout": 5})
-
-class user_cols(TypedColumns):
-    id: Named[int] = Column(primary_key=True)
-    name: Named[str | None] = Column(String(30))
-    fullname: Named[str | None]
-
-typed_user_table = Table("user_account", metadata_obj, user_cols)
-
-class address_columns(TypedColumns):
-    id: Named[int] = Column(primary_key=True)
-    user_id: Named[int] = Column(ForeignKey("user_account.id"))
-    email_address: Named[str]
-    __row_pos__: tuple[int, int, str]
-
-typed_address_table = Table("address", metadata_obj, address_columns)
-
-Session = sessionmaker(
+SessionLocal = sessionmaker(
     bind=engine,
     autoflush=True,
 )
+
 def check_database_connection() -> bool:
     try:
         with engine.connect() as conn:
@@ -52,20 +41,35 @@ def check_database_connection() -> bool:
     except OperationalError:
         return False
 
-"""
-with Session.begin() as session:
-    #Query for User objects
-    statement = select(User).filter_by(name="ed")
-    #list of User objects
-    user_obj = session.scalars(statement).all()
-    #Query for individual columns
-    statement = select(User.name, User.fullname)
-    #List of Row objects
-    rows = session.execute(statement).all()
-    user1 = User(name="user1")
-    session.add(user1)
-    #to add a list of users
-    session.add_all([user1, user2, user3])
-    #to delete
-    session.delete(obj1)
-"""
+def get_db():
+    db: Session = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+def get_user_details(user_id):
+    with Session() as session:
+        # stmt = select(User).where(User.id==user_id)
+        stmt = session.get(User, user_id)
+        # res = session.execute(stmt).scalars().one()
+        print(stmt)
+
+async def create_user_db(name, username, email, password):
+    with Session() as session:
+        res = session.execute(insert(User).values(name=name, username=username, email=email, password=password))
+        session.commit()
+'''
+POST
+- Create User
+- Create Post
+- Create Comment
+GET
+- Get User
+- GET POST
+- Get Comment
+DELETE
+- DELETE User
+- DELETE POST
+- DELETE Comment
+'''

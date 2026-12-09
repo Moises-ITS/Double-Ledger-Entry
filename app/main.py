@@ -6,8 +6,12 @@ from fastapi import (FastAPI,
                     Cookie,
                     Header,
                     Response,
-                    HTTPException
+                    Request,
+                    HTTPException,
+                    APIRouter
 )
+from fastapi.openapi.utils import get_openapi
+from fastapi.openapi.docs import get_swagger_ui_html
 from pydantic import BaseModel, Field, AfterValidator, EmailStr
 from datetime import datetime, timezone, date
 from typing import Annotated, Literal
@@ -15,6 +19,8 @@ from enum import StrEnum
 from uuid import UUID
 from sqlalchemy.exc import SQLAlchemyError
 from fastapi.responses import JSONResponse, RedirectResponse
+
+from app.routers.users import user_router
 
 from app.database import check_database_connection
 
@@ -25,7 +31,8 @@ from app.database import check_database_connection
 
 #NOTE: Register /routers/users
 
-app = FastAPI(title="SocialAPI")
+app = FastAPI()
+app.include_router(user_router, prefix="/api")
 
 #model_config = {"extra": "forbid"}
 

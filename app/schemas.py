@@ -1,28 +1,37 @@
 #How data enters and leaves API
 #Pydantic schemas allow user to control which fields clients receive(different from models)
 from datetime import datetime
+from pydantic import BaseModel, PositiveInt, SecretStr, EmailStr, Field, ConfigDict
 
-from pydantic import BaseModel, PositiveInt, SecretStr
+class UserBase(BaseModel):
+    name: str
+    username: str = Field(max_length=50)
+    email: EmailStr
 
-class User(BaseModel):
+class UserCreate(UserBase):
+    password: str = Field(max_length=50)
+
+class UserRead(UserBase):
     id: int
-    name: str = "John Doe"
-    username: str
-    email: str
-    password: SecretStr
-    signup_ts = datetime
+    created_at: datetime
 
-class Comment(BaseModel):
-    id: int
-    description: str
-    user: User
-    likes: int
-    posted_ts: datetime
-
-class Post(BaseModel):
-    id: int
+    model_config = ConfigDict(from_attributes=True)
+#---------------------------------------------
+class PostBase(BaseModel):
     title: str
     description: str
-    comments: list[Comment]
     likes: int
-    upload_ts: datetime 
+
+class PostRead(PostBase):
+    id: int
+    created_at: datetime
+
+#-------------------------------------------------
+
+class CommentBase(BaseModel):
+    text: str
+    likes: int
+
+class CommentRead(CommentBase):
+    id: int
+    created_at: datetime
