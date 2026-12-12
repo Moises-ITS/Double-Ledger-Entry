@@ -11,10 +11,9 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(Identity(), primary_key=True, index=True)
-    name: Mapped[str] = mapped_column(String(50), unique=False, nullable=False)
     username: Mapped[str] = mapped_column(String(50), unique=True, nullable=False,)
     email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False,)
-    password: Mapped[str] = mapped_column(String(25), unique=False, nullable=False)
+    password: Mapped[str] = mapped_column(String(60), unique=False, nullable=False)
     posts: Mapped[List["Post"]] = relationship(back_populates="user")
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
