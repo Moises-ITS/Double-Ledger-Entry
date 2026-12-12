@@ -2,7 +2,7 @@
 from fastapi import FastAPI, Query, APIRouter, Depends, HTTPException, status
 from typing import Annotated
 from sqlalchemy.orm import Session
-from ..database import get_db, get_user_details, create_user_db
+from ..database import get_db
 from ..schemas import UserBase, UserCreate, UserRead
 from ..models import User
 user_router = APIRouter(
@@ -29,23 +29,13 @@ escelation via extra fields
 def get_all_users(limit: Annotated[int, Query()] = 10, offset: Annotated[int, Query()] = 0):
     pass
 
-@user_router.get("/{user_id}")
-def get_user(user_id):
-    try:
-        get_user_details(user_id)
-    except Exception as e:
-        raise e
-    return {"Success": 200}
+@user_router.get("/{user_id}", status_code=status.HTTP_200_OK, response_model=UserRead, name="users:get-user",)
+def get_user(user_id: int, db: Session = Depends(get_db)) -> UserRead:
+    user = db.query(models.User).filter(models.User.id == id)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"User with `user_id` {user_id}, not found")
+    return user
 @user_router.post("", response_model=UserRead)
 async def create_user(user_in: UserCreate, db: Session=Depends(get_db)):
-    user = User(
-        name=user_in.name,
-        username=user_in.username,
-        email=user_in.email,
-        password=user_in.password,
-    )
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    return user
+    pass
 
