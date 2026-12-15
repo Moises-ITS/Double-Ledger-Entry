@@ -4,37 +4,38 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from typing import List
 from sqlalchemy.ext.declarative import declarative_base
 from datetime import datetime
+from decimal import *
 
 Base = declarative_base()
 
-class User(Base):
-    __tablename__ = "users"
+class Account(Base):
+    __tablename__ = "accounts"
+    
+    id: Mapped[int] = mapped_column(Identity(), primary_key=True, index=True)
+    account_type = Mapped[str] = mapped_column()
+    account_number = Mapped[int] = mapped_column(unique=True, nullable=False)
+    balance = Mapped[Decimal] = mapped_column()
+    entries = Mapped[List['LedgerEntry']] = relationship(back_populates="account")
+    created_at = Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+class Transer(Base):
+    __tablename__ = "transfers"
 
     id: Mapped[int] = mapped_column(Identity(), primary_key=True, index=True)
-    username: Mapped[str] = mapped_column(String(50), unique=True, nullable=False,)
-    email: Mapped[str] = mapped_column(String(255), unique=True, nullable=False,)
-    password: Mapped[str] = mapped_column(String(60), unique=False, nullable=False)
-    posts: Mapped[List["Post"]] = relationship(back_populates="user")
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    idempotency_key: Mapped[str] = mapped_column(String(64), unique=True) 
+    transfer_to: Mapped[int] = mapped_column(ForeignKey("accounts.id"))
+    transfer_from: Mapped[int] = mapped_column(ForeignKey("accounts.id"))
+    entries: Mapped[List["LedgerEntry"]] = relationship(back_populates="transfer")
+    amount: Mapped[Decimal]
+    created_at = Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
-class Post(Base):
-    __tablename__ = "posts"
+class LedgerEntry(Base):
+    __tablename__ = "ledger_entries"
 
-    id: Mapped[int] = mapped_column(Identity(), primary_key=True)
-    title: Mapped[str] = mapped_column(String(50), unique=True, nullable=False,)
-    description: Mapped[str] = mapped_column(String(255), unique=True, nullable=False,)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    user: Mapped["User"] = relationship(back_populates="posts")
-    comments: Mapped[list["Comment"]] = relationship(back_populates="post")
-    post_likes: Mapped[int] = mapped_column()
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
-
-class Comment(Base):
-    __tablename__ = "comments"
-
-    id: Mapped[int] = mapped_column(Identity(), primary_key=True)
-    text: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
-    comment_likes: Mapped[int] = mapped_column()
-    post_id: Mapped[int] = mapped_column(ForeignKey("posts.id"))
-    post: Mapped["Post"] = relationship(back_populates="comments")
+    id: Mapped[int] = mapped_column(Identity(), primary_key=True, index=True)
+    transer_id: Mapped[int] = mapped_column(ForeignKey("transfers.id"), index=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("accounts.id"), index=True)
+    account: Mapped["Account"] = relationship(back_populates="entries")
+    transfer: Mapped["Transfer"] = relationship(back_populates="entries")
+    amount: Mapped[int]
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

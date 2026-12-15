@@ -4,6 +4,9 @@ from datetime import datetime
 from pydantic import BaseModel, SecretStr, EmailStr, Field, ConfigDict
 from typing import Literal
 
+class AccountBase(BaseModel):
+    
+
 class UserBase(BaseModel):
     username: str = Field(max_length=50)
     email: EmailStr = Field(max_length=255)
