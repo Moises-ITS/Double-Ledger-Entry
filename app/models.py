@@ -10,9 +10,9 @@ Base = declarative_base()
 
 class Account(Base):
     __tablename__ = "accounts"
-    
+
     id: Mapped[int] = mapped_column(Identity(), primary_key=True, index=True)
-    account_type = Mapped[str] = mapped_column()
+    account_type = Mapped[str]
     account_number = Mapped[int] = mapped_column(unique=True, nullable=False)
     balance = Mapped[Decimal] = mapped_column()
     entries = Mapped[List['LedgerEntry']] = relationship(back_populates="account")
