@@ -12,10 +12,12 @@ from datetime import datetime, timezone, date
 from typing import Annotated
 from sqlalchemy.exc import SQLAlchemyError
 from fastapi.responses import JSONResponse, RedirectResponse
-from app.routers.users import user_router
+from app.routers.accounts import account_router
+from app.routers.transfers import transfer_router
 
 app = FastAPI()
-app.include_router(user_router, prefix="/api")
+app.include_router(account_router, prefix="/api")
+app.include_router(transfer_router, prefix="/api")
 
 #model_config = {"extra": "forbid"}
 #NOTE: JSON Only accepts strings as keys in a dictionary
