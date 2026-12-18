@@ -9,7 +9,7 @@ engine = create_engine(settings.database_url, pool_pre_ping=True, connect_args={
 
 SessionLocal = sessionmaker(bind=engine, autoflush=True)
 
-def get_db():
+async def get_db():
     db: Session = SessionLocal()
     try:
         yield db
