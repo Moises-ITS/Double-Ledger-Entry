@@ -1,13 +1,11 @@
-from fastapi import FastAPI, Query, Path, APIRouter, Depends, HTTPException, status
+from fastapi import Query, Path, APIRouter, Depends, HTTPException, status
 from typing import Annotated, List
-from sqlalchemy import select, func
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
-from ..utils import hash_password, verify_hashed_password
-from ..schemas import AccountBase, TransferBase, LedgerEntryBase, AccountRead, LedgerEntryRead
-from ..models import Account, Transfer, LedgerEntry
+from ..schemas import AccountBase, AccountRead, LedgerEntryRead
+from ..models import Account, LedgerEntry
 from ..database import get_db
-import uuid
 from shared import generate_account_number
 
 account_router = APIRouter(

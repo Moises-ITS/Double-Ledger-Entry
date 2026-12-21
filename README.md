@@ -1,18 +1,18 @@
+## Begin
+
+npm install
+
 # Start UV Server =>
 
 uv run uvicorn app.main:app --reload
 
-## Start SQL Server =>
+## Start SQL Server
 
 docker compose up -d
 
+## End SQL Server
+
 docker-compose down -v
-
-## npm install
-
-## Create a blank migration:
-
-alembic revision -m "description"
 
 ## Auto-generate from models:
 

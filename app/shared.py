@@ -1,5 +1,4 @@
-from typing import Annotated
-from fastapi import Path, Depends, HTTPException, status
+from fastapi import Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from models import Account, LedgerEntry
 from sqlalchemy import select, func
