@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import asyncio, uuid, httpx
 from decimal import Decimal
 

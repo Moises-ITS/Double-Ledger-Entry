@@ -4,9 +4,11 @@ from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from ..utils import hash_password, verify_hashed_password
-from ..schemas import AccountBase, TransferBase, LedgerEntryBase, AccountRead, AccountCreated, LedgerEntryRead
+from ..schemas import AccountBase, TransferBase, LedgerEntryBase, AccountRead, LedgerEntryRead
 from ..models import Account, Transfer, LedgerEntry
 from ..database import get_db
+import uuid
+from shared import generate_account_number
 
 account_router = APIRouter(
     prefix="/accounts",
@@ -52,22 +54,9 @@ def get_account_entries(
         .limit(limit)
     ).all()
 
-@account_router.get("/{account_id}/balance", status_code=status.HTTP_200_OK, name="accounts:get-account-balance")
-def get_account_balance(
-    account_id: Annotated[int, Path()],
-    db: Session = Depends(get_db)
-):
-    account = db.get(Account, account_id)
-    if not account:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Account {account_id} not found")
-    return db.scalar(
-        select(func.coalesce(func.sum(LedgerEntry.amount), 0))
-        .where(LedgerEntry.account_id == account_id)
-    )
-
 @account_router.post("", status_code=status.HTTP_201_CREATED, response_model=AccountRead, name="accounts:created-account")
-def created_account(account: AccountCreated, db: Session = Depends(get_db)):
-    new_account = Account(**account.model_dump())
+def created_account(account: AccountBase, db: Session = Depends(get_db)):
+    new_account = Account(**account.model_dump(), account_number=generate_account_number())
     try:
         db.add(new_account)
         db.commit()

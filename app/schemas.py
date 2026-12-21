@@ -4,14 +4,15 @@ from datetime import datetime
 from pydantic import BaseModel, SecretStr, EmailStr, Field, ConfigDict
 from typing import Literal, List
 from decimal import *
+import uuid
 
 class LedgerEntryBase(BaseModel):
-    transfer_id: int
-    account_id: int
+    transfer_id: uuid.UUID
+    account_id: uuid.UUID
     amount: Decimal
 
 class LedgerEntryRead(LedgerEntryBase):
-    id: int
+    id: uuid.UUID
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
@@ -20,13 +21,10 @@ class LedgerEntryRead(LedgerEntryBase):
 
 class AccountBase(BaseModel):
     account_type: Literal["saving", "checking", "system"] = "checking"
-    account_number: int
-
-class AccountCreated(AccountBase):
-    pass
 
 class AccountRead(AccountBase):
-    id: int
+    id: uuid.UUID
+    account_number: str
     created_at: datetime
     entries: List[LedgerEntryRead] = []
 
@@ -36,12 +34,12 @@ class AccountRead(AccountBase):
 
 class TransferBase(BaseModel):
     idempotency_key: str
-    transfer_to: int
-    transfer_from: int
+    transfer_to: uuid.UUID
+    transfer_from: uuid.UUID
     amount: Decimal
 
 class TransferRead(TransferBase):
-    id: int
+    id: uuid.UUID
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from ..schemas import AccountBase, LedgerEntryBase, TransferBase, TransferRead
 from ..models import Account, Transfer, LedgerEntry
+from shared import get_account_balance
 
 transfer_router = APIRouter(
     prefix="/transfers",
@@ -34,6 +35,17 @@ def get_transfer(transfer_id: Annotated[int, Path()], db: Session = Depends(get_
 
 @transfer_router.post("", status_code=status.HTTP_201_CREATED, response_model=TransferRead, name="transfers:create-transfer")
 def create_transfer(transfer: TransferBase, db: Session = Depends(get_db)):
+    accounts = db.scalars(
+        select(Account)
+        .where(Account.id.in_([transfer.transfer_from, transfer.transfer_to]))
+        .order_by(Account.id)
+        .with_for_update()
+    ).all()
+    if len(accounts) != 2:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account(s) not found")
+    balance = get_account_balance(transfer.transfer_from)
+    if balance < transfer.amount:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Not enough funds")
     new_transfer = Transfer(**transfer.model_dump())
     new_transfer.entries.append(LedgerEntry(account_id=transfer.transfer_from, amount=-transfer.amount))
     new_transfer.entries.append(LedgerEntry(account_id=transfer.transfer_to, amount=transfer.amount))
