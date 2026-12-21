@@ -13,7 +13,7 @@ transfer_router = APIRouter(
 )
 
 @transfer_router.get("", status_code=status.HTTP_200_OK, response_model=List[TransferBase], name="transfers:get-all-transfers")
-async def get_all_transfers(
+def get_all_transfers(
     limit: Annotated[int, Query(ge=1, le=20)] = 10,
     offset: Annotated[int, Query(le=5)] = 0,
     db: Session = Depends(get_db)
@@ -26,14 +26,14 @@ async def get_all_transfers(
     )
 
 @transfer_router.get("/{transfer_id}", status_code=status.HTTP_200_OK, response_model=TransferBase, name="transfer:get-transfer")
-async def get_transfer(transfer_id: Annotated[int, Path()], db: Session = Depends(get_db)):
+def get_transfer(transfer_id: Annotated[int, Path()], db: Session = Depends(get_db)):
     transfer = db.get(Transfer, transfer_id)
     if not transfer:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Transfer {transfer_id} not found")
     return transfer
 
 @transfer_router.post("", status_code=status.HTTP_201_CREATED, response_model=TransferRead, name="transfers:create-transfer")
-async def create_transfer(transfer: TransferBase, db: Session = Depends(get_db)):
+def create_transfer(transfer: TransferBase, db: Session = Depends(get_db)):
     new_transfer = Transfer(**transfer.model_dump())
     new_transfer.entries.append(LedgerEntry(account_id=transfer.transfer_from, amount=-transfer.amount))
     new_transfer.entries.append(LedgerEntry(account_id=transfer.transfer_to, amount=transfer.amount))

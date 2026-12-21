@@ -14,7 +14,7 @@ account_router = APIRouter(
 )
 
 @account_router.get("", status_code=status.HTTP_200_OK, response_model=List[AccountRead], name="accounts:get-all-accounts")
-async def get_all_accounts(
+def get_all_accounts(
     limit: Annotated[int, Query(ge=1, le=10)] = 5,
     offset: Annotated[int, Query(ge=0)] = 0,
     db: Session = Depends(get_db),
@@ -26,14 +26,14 @@ async def get_all_accounts(
         .limit(limit)
     ).all()
 @account_router.get("/{account_id}", status_code=status.HTTP_200_OK, response_model=AccountRead, name="accounts:get-account")
-async def get_account(account_id: Annotated[int, Path()], db: Session = Depends(get_db)):
+def get_account(account_id: Annotated[int, Path()], db: Session = Depends(get_db)):
     account = db.get(Account, account_id) #account.account_type becomes modifiable
     if not account:
         raise HTTPException(status_code=404, detail=f"Resource id: {account_id} not found")
     return account
 
 @account_router.get("/{account_id}/entries", status_code=status.HTTP_200_OK, response_model=List[LedgerEntryRead], name="accounts:get-account-entries")
-async def get_account_entries(
+def get_account_entries(
     account_id: Annotated[int, Path()],
     limit: Annotated[int, Query(ge=1, le=20)] = 10,
     offset: Annotated[int, Query(ge=0)] = 0,
@@ -53,7 +53,7 @@ async def get_account_entries(
     ).all()
 
 @account_router.get("/{account_id}/balance", status_code=status.HTTP_200_OK, name="accounts:get-account-balance")
-async def get_account_balance(
+def get_account_balance(
     account_id: Annotated[int, Path()],
     db: Session = Depends(get_db)
 ):
@@ -66,7 +66,7 @@ async def get_account_balance(
     )
 
 @account_router.post("", status_code=status.HTTP_201_CREATED, response_model=AccountRead, name="accounts:created-account")
-async def created_account(account: AccountCreated, db: Session = Depends(get_db)):
+def created_account(account: AccountCreated, db: Session = Depends(get_db)):
     new_account = Account(**account.model_dump())
     try:
         db.add(new_account)
