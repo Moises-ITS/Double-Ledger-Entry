@@ -1,9 +1,9 @@
 from fastapi import Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from models import Account, LedgerEntry
+from app.models import Account, LedgerEntry
 from sqlalchemy import select, func
 from decimal import Decimal
-from database import get_db
+from app.database import get_db
 import secrets
 import uuid
 

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from ..schemas import TransferBase, TransferRead
 from ..models import Account, Transfer, LedgerEntry, OutboxEvent
-from shared import get_account_balance
+from app.shared import get_account_balance
 import uuid
 
 transfer_router = APIRouter(
@@ -60,11 +60,11 @@ def create_transfer(transfer: TransferBase, idempotency_key: uuid.UUID = Header(
     try:
         db.flush()
         db.add(OutboxEvent(
-            event_type="transfer.completed"
+            event_type="transfer.completed",
             payload={
-                "transfer_id": str(new_transfer.id)
-                "from": str(new_transfer.transfer_from)
-                "to": str(new_transfer.transfer_to)
+                "transfer_id": str(new_transfer.id),
+                "from": str(new_transfer.transfer_from),
+                "to": str(new_transfer.transfer_to),
                 "amount": str(new_transfer.amount),
             },
         ))

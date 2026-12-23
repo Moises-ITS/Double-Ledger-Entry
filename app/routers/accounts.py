@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from ..schemas import AccountBase, AccountRead, LedgerEntryRead
 from ..models import Account, LedgerEntry
 from ..database import get_db
-from shared import generate_account_number
+from ..shared import generate_account_number
 
 account_router = APIRouter(
     prefix="/accounts",
